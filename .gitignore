@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+server/node_modules/
+
+# local env / secrets
+server/.env
+.env
+.env.*
+!.env.example
+
+# runtime data & uploads
+server/data/
+server/uploads/
+*.sqlite
+*.db
+
+# logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>澜海纵横 - 管理后台</title>
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<div id="app">
+  <!-- Login -->
+  <div class="login-page" id="loginPage">
+    <div class="login-box">
+      <div class="login-logo">&#x26F5; 澜海纵横</div>
+      <p class="login-sub">管理后台</p>
+      <input type="password" id="loginPwd" placeholder="请输入管理员密码" onkeydown="if(event.key==='Enter')doLogin()">
+      <button onclick="doLogin()" class="btn btn-primary" style="width:100%;justify-content:center">登 录</button>
+      <p class="login-error" id="loginError"></p>
+      <a href="index.html" class="login-back">&#x2190; 返回前台</a>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div class="admin-page" id="adminPage" style="display:none">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">&#x26F5; 澜海纵横</div>
+      <nav class="sidebar-nav">
+        <a href="#" class="sidebar-link active" data-tab="dashboard">&#x1F4CA; 概览</a>
+        <a href="#" class="sidebar-link" data-tab="creators">&#x1F465; 达人管理</a>
+        <a href="#" class="sidebar-link" data-tab="cases">&#x1F3A5; 视频墙管理</a>
+        <a href="#" class="sidebar-link" data-tab="customers">&#x1F9D1; 客户管理</a>
+        <a href="#" class="sidebar-link" data-tab="orders">&#x1F4E6; 订单管理</a>
+        <a href="#" class="sidebar-link" data-tab="feedbacks">&#x1F4AC; 好评管理</a>
+        <a href="#" class="sidebar-link" data-tab="settings">&#x2699; 网站设置</a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="index.html" target="_blank">&#x1F310; 查看前台</a>
+        <a href="#" onclick="doLogout()">&#x1F6AA; 退出登录</a>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- Dashboard -->
+      <div class="tab-content active" id="tab-dashboard">
+        <h1>概览</h1>
+        <div class="stat-cards">
+          <div class="stat-card"><div class="stat-num" id="statCreators">0</div><div class="stat-lbl">达人总数</div></div>
+          <div class="stat-card"><div class="stat-num" id="statPending">0</div><div class="stat-lbl">待审核入驻</div></div>
+          <div class="stat-card"><div class="stat-num" id="statCustomers">0</div><div class="stat-lbl">客户总数</div></div>
+          <div class="stat-card"><div class="stat-num" id="statOrders">0</div><div class="stat-lbl">订单总数</div></div>
+          <div class="stat-card"><div class="stat-num" id="statFeedbacks">0</div><div class="stat-lbl">好评总数</div></div>
+        </div>
+        <h2 style="margin-top:30px;font-size:20px;">📊 访问统计</h2>
+        <div class="stat-cards">
+          <div class="stat-card"><div class="stat-num" id="statVisitTotal">0</div><div class="stat-lbl">累计访问</div></div>
+          <div class="stat-card"><div class="stat-num" id="statVisitToday">0</div><div class="stat-lbl">今日访问</div></div>
+          <div class="stat-card"><div class="stat-num" id="statVisitWeek">0</div><div class="stat-lbl">近7天</div></div>
+        </div>
+        <div style="margin-top:20px;">
+          <h3 style="font-size:16px;margin-bottom:10px;">近14天访问趋势</h3>
+          <table class="table">
+            <thead><tr><th>日期</th><th>访问数</th></tr></thead>
+            <tbody id="visitDailyBody"></tbody>
+          </table>
+          <h3 style="font-size:16px;margin:20px 0 10px;">最近访问记录</h3>
+          <table class="table">
+            <thead><tr><th>时间</th><th>页面</th><th>IP</th><th>来源</th></tr></thead>
+            <tbody id="visitRecentBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Customer Management -->
+      <div class="tab-content" id="tab-customers">
+        <div class="tab-header">
+          <h1>客户管理</h1>
+          <button class="btn btn-primary" onclick="openCustomerModal()">+ 添加客户</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>姓名</th>
+                <th>公司</th>
+                <th>邮箱</th>
+                <th>电话</th>
+                <th>微信</th>
+                <th>状态</th>
+                <th>备注</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="customerTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Order Management -->
+      <div class="tab-content" id="tab-orders">
+        <div class="tab-header">
+          <h1>订单管理</h1>
+          <button class="btn btn-primary" onclick="openOrderModal()">+ 添加订单</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>客户</th>
+                <th>达人</th>
+                <th>类型</th>
+                <th>数量</th>
+                <th>金额 ($)</th>
+                <th>状态</th>
+                <th>备注</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="orderTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Creator Management -->
+      <div class="tab-content" id="tab-creators">
+        <div class="tab-header">
+          <h1>达人管理</h1>
+          <button class="btn btn-primary" onclick="openCreatorModal()">+ 添加达人</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>照片</th>
+                <th>姓名 / 邮箱</th>
+                <th>国家</th>
+                <th>类型</th>
+                <th>角色</th>
+                <th>价格 ($)</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="creatorTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Case Management (video wall) -->
+      <div class="tab-content" id="tab-cases">
+        <div class="tab-header">
+          <h1>视频墙管理</h1>
+          <button class="btn btn-primary" onclick="openCaseModal()">+ 添加视频</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>排序</th>
+                <th>照片</th>
+                <th>视频</th>
+                <th>名称</th>
+                <th>类型</th>
+                <th>角色</th>
+                <th>价格 ($)</th>
+                <th>显示</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="caseTableBody"></tbody>
+          </table>
+        </div>
+        <p style="margin-top:12px;font-size:13px;color:var(--text-dim)">提示：前台"案例展示"区域按排序顺序自动展示此列表中最前方的视频（最多8个）。排序通过"上移/下移"调整，取消"显示"则前台不展示。</p>
+      </div>
+
+      <!-- Feedback Management -->
+      <div class="tab-content" id="tab-feedbacks">
+        <div class="tab-header">
+          <h1>好评管理</h1>
+          <button class="btn btn-primary" onclick="openFeedbackModal()">+ 添加好评</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>头像</th><th>评价内容</th><th>作者</th><th>操作</th></tr>
+            </thead>
+            <tbody id="feedbackTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Settings -->
+      <div class="tab-content" id="tab-settings">
+        <h1>网站设置</h1>
+        <div class="settings-form">
+          <div class="form-group">
+            <label>网站名称</label>
+            <input type="text" id="setSiteName">
+          </div>
+          <div class="form-group">
+            <label>Slogan</label>
+            <input type="text" id="setSlogan">
+          </div>
+          <div class="form-group">
+            <label>Hero 标题</label>
+            <input type="text" id="setHeroTitle">
+          </div>
+          <div class="form-group">
+            <label>Hero 高亮词</label>
+            <input type="text" id="setHeroHighlight">
+          </div>
+          <div class="form-group">
+            <label>Hero 副标题</label>
+            <input type="text" id="setHeroSub">
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">保存设置</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Creator Modal -->
+<div class="modal" id="creatorModal">
+  <div class="modal-bg" onclick="closeModal('creatorModal')"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="creatorModalTitle">添加达人</h2>
+      <button class="modal-close" onclick="closeModal('creatorModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editCreatorId">
+      <div class="form-row">
+        <div class="form-group"><label>姓名</label><input type="text" id="crName" placeholder="如：威尔"></div>
+        <div class="form-group"><label>国家</label>
+          <select id="crCountry">
+            <option value="美国">美国</option>
+            <option value="英国">英国</option>
+            <option value="西班牙">西班牙</option>
+            <option value="意大利">意大利</option>
+            <option value="德国">德国</option>
+            <option value="法国">法国</option>
+            <option value="日本">日本</option>
+            <option value="韩国">韩国</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>类型</label>
+          <select id="crType">
+            <option value="种草视频">种草视频</option>
+            <option value="UGC视频">UGC视频</option>
+            <option value="影响者视频">影响者视频</option>
+            <option value="品牌视频">品牌视频</option>
+          </select>
+        </div>
+        <div class="form-group"><label>角色</label>
+          <select id="crRole">
+            <option value="素人">素人</option>
+            <option value="影响者">影响者</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>价格 (USD)</label><input type="number" id="crPrice" step="0.1" placeholder="39.9"></div>
+      <div class="form-row">
+        <div class="form-group"><label>邮箱</label><input type="email" id="crEmail" placeholder="email@example.com"></div>
+        <div class="form-group"><label>电话</label><input type="text" id="crPhone" placeholder="手机号"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>微信</label><input type="text" id="crWechat" placeholder="微信号"></div>
+        <div class="form-group"><label>状态</label>
+          <select id="crStatus">
+            <option value="已入驻">已入驻</option>
+            <option value="待审核">待审核</option>
+            <option value="已拒绝">已拒绝</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>自我介绍 / 擅长领域</label><textarea id="crBio" rows="2" placeholder="..."></textarea></div>
+      <div class="form-group"><label>作品集链接</label><input type="text" id="crPortfolio" placeholder="Instagram / TikTok / YouTube"></div>
+      <div class="form-group"><label>照片</label>
+        <div class="photo-upload" id="photoDrop">
+          <input type="file" accept="image/*" id="photoInput" hidden>
+          <div class="photo-placeholder" id="photoPlaceholder">
+            <span class="photo-icon">&#x1F4F7;</span>
+            <span>点击上传照片</span>
+          </div>
+          <img id="photoPreview" class="photo-preview" style="display:none">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('creatorModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveCreator()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Case Modal (video wall) -->
+<div class="modal" id="caseModal">
+  <div class="modal-bg" onclick="closeModal('caseModal')"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="caseModalTitle">添加视频</h2>
+      <button class="modal-close" onclick="closeModal('caseModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editCaseId">
+      <div class="form-group"><label>名称 *</label><input type="text" id="csName" placeholder="如：艾玛莉亚"></div>
+      <div class="form-row">
+        <div class="form-group"><label>类型</label>
+          <select id="csType">
+            <option value="种草视频">种草视频</option>
+            <option value="UGC视频">UGC视频</option>
+            <option value="影响者视频">影响者视频</option>
+            <option value="品牌视频">品牌视频</option>
+          </select>
+        </div>
+        <div class="form-group"><label>角色</label>
+          <select id="csRole">
+            <option value="素人">素人</option>
+            <option value="影响者">影响者</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>价格 (USD)</label><input type="number" id="csPrice" step="0.1" placeholder="39.9"></div>
+        <div class="form-group"><label>前台显示</label>
+          <select id="csEnabled">
+            <option value="1">显示</option>
+            <option value="0">隐藏</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>照片（代表这位创作者/与该视频匹配的人像）</label>
+        <input type="file" accept="image/*" id="csPhotoInput" hidden>
+        <div class="photo-upload" onclick="document.getElementById('csPhotoInput').click()">
+          <img id="csPhotoPreview" class="photo-preview" style="display:none">
+          <span id="csPhotoPlaceholder">点击上传照片</span>
+        </div>
+      </div>
+      <div class="form-group"><label>视频文件（mp4/webm，最大300MB）</label>
+        <input type="file" accept="video/mp4,video/webm,video/*" id="csVideoInput" hidden>
+        <div class="photo-upload" onclick="document.getElementById('csVideoInput').click()">
+          <video id="csVideoPreview" class="photo-preview" controls playsinline style="display:none"></video>
+          <span id="csVideoPlaceholder">点击上传视频</span>
+        </div>
+        <div id="csVideoCurrent" style="font-size:13px;color:var(--text-dim);margin-top:8px"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('caseModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveCase()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Feedback Modal -->
+<div class="modal" id="feedbackModal">
+  <div class="modal-bg" onclick="closeModal('feedbackModal')"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>添加好评</h2>
+      <button class="modal-close" onclick="closeModal('feedbackModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editFeedbackId">
+      <div class="form-group"><label>评价内容</label><textarea id="fbText" rows="3" placeholder="输入评价内容..."></textarea></div>
+      <div class="form-group"><label>作者</label><input type="text" id="fbAuthor" placeholder="如：深圳某跨境大卖 张总"></div>
+      <div class="form-group"><label>头像</label>
+        <input type="file" accept="image/*" id="fbAvatarInput" hidden>
+        <div class="photo-upload sm" onclick="document.getElementById('fbAvatarInput').click()">
+          <img id="fbAvatarPreview" class="photo-preview sm" style="display:none">
+          <span id="fbAvatarPlaceholder">点击上传头像</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('feedbackModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveFeedback()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Customer Modal -->
+<div class="modal" id="customerModal">
+  <div class="modal-bg" onclick="closeModal('customerModal')"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="customerModalTitle">添加客户</h2>
+      <button class="modal-close" onclick="closeModal('customerModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editCustomerId">
+      <div class="form-row">
+        <div class="form-group"><label>姓名 *</label><input type="text" id="custName" placeholder="客户姓名"></div>
+        <div class="form-group"><label>公司</label><input type="text" id="custCompany" placeholder="公司名称"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>邮箱</label><input type="email" id="custEmail" placeholder="email@example.com"></div>
+        <div class="form-group"><label>电话</label><input type="text" id="custPhone" placeholder="手机号"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>微信</label><input type="text" id="custWechat" placeholder="微信号"></div>
+        <div class="form-group"><label>状态</label>
+          <select id="custStatus">
+            <option value="潜在客户">潜在客户</option>
+            <option value="洽谈中">洽谈中</option>
+            <option value="已成交">已成交</option>
+            <option value="已流失">已流失</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>备注</label><textarea id="custNotes" rows="2" placeholder="备注信息..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('customerModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveCustomer()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Order Modal -->
+<div class="modal" id="orderModal">
+  <div class="modal-bg" onclick="closeModal('orderModal')"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="orderModalTitle">添加订单</h2>
+      <button class="modal-close" onclick="closeModal('orderModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editOrderId">
+      <div class="form-row">
+        <div class="form-group"><label>客户 *</label>
+          <select id="ordCustomer"></select>
+        </div>
+        <div class="form-group"><label>达人</label>
+          <select id="ordCreator"><option value="">不指定</option></select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>类型</label>
+          <select id="ordType">
+            <option value="种草视频">种草视频</option>
+            <option value="UGC视频">UGC视频</option>
+            <option value="影响者视频">影响者视频</option>
+            <option value="品牌视频">品牌视频</option>
+          </select>
+        </div>
+        <div class="form-group"><label>数量</label><input type="number" id="ordQuantity" value="1" min="1"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>总金额 ($)</label><input type="number" id="ordAmount" step="0.01" placeholder="0"></div>
+        <div class="form-group"><label>状态</label>
+          <select id="ordStatus">
+            <option value="待确认">待确认</option>
+            <option value="进行中">进行中</option>
+            <option value="已完成">已完成</option>
+            <option value="已取消">已取消</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>备注</label><textarea id="ordNotes" rows="2" placeholder="备注信息..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('orderModal')">取消</button>
+      <button class="btn btn-primary" onclick="saveOrder()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
